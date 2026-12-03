@@ -5,6 +5,7 @@ import { Hud } from './hud.js';
 import { Engine } from './engine.js';
 import { installInteractions } from './interactions.js';
 import { installLiving } from './living.js';
+import { installJoysticks } from './joystick.js';
 
 const hud = new Hud({ shot: params.shot, reducedMotion });
 
@@ -105,6 +106,8 @@ async function bootInner() {
   window.__pw = engine.api;
   installInteractions(engine);
   installLiving(engine);
+  installJoysticks(engine);
+  if (new URLSearchParams(location.search).has('record')) import('./recorder.js').then((m) => m.run(engine));
   await engine.start();
   hud.loading.done();
   hud.showHint(10000);

@@ -39,6 +39,8 @@ const KEYMAP = {
   ArrowLeft: 'turnL', KeyQ: 'turnL', ArrowRight: 'turnR', KeyE: 'turnR', ShiftLeft: 'run', ShiftRight: 'run',
 };
 
+const LOOK_RATE = 2.2;                       // rad/s at full right-joystick deflection
+
 export class Controls {
   constructor(engine) {
     this.engine = engine;
@@ -53,6 +55,8 @@ export class Controls {
     this.vel = new THREE.Vector2();          // x, z
     this.view = { fov: WALK_FOV, aspect: 1, cap: 84, anchored: false };
     this.keys = new Set();
+    this.stick = { x: 0, y: 0 };             // virtual joystick (joystick.js): walk, x right / y down, -1..1
+    this.look = { x: 0, y: 0 };              // virtual joystick: turn the view, x right / y down, -1..1
     this.walkTarget = null;
     this.lockCount = 0;
     this.fly = null;
@@ -326,11 +330,22 @@ export class Controls {
       turn = (on.turnL ? 1 : 0) - (on.turnR ? 1 : 0);
       run = !!on.run;
     }
+    let analog = 0;
+    if (!locked && (this.stick.x || this.stick.y)) {               // left joystick: walk (forward = push up)
+      fwd = -this.stick.y;
+      str = this.stick.x;
+      analog = Math.min(1, Math.hypot(this.stick.x, this.stick.y));
+    }
+    if (!locked && (this.look.x || this.look.y)) {                 // right joystick: turn and look up / down
+      this.yawGoal -= this.look.x * LOOK_RATE * dt;
+      this.pitchGoal = clamp(this.pitchGoal - this.look.y * LOOK_RATE * 0.55 * dt, -PITCH_MAX, PITCH_MAX);
+      this.everMoved = true;
+    }
     if (turn) {
       this.yawGoal += turn * TURN * dt;
       this.everMoved = true;
     }
-    const speed = run ? RUN : SPEED;
+    const speed = (run ? RUN : SPEED) * (analog ? 0.25 + 0.75 * analog : 1);
     let wx = 0, wz = 0;
     if (fwd || str) {
       const s = Math.sin(this.yaw), c = Math.cos(this.yaw);
