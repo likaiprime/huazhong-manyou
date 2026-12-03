@@ -1,7 +1,7 @@
 // Interaction 2: the tarot table of P5.
 //
 // Table_Top / Table_Legs carry action="tarot" (older exports: "tarot_table").  The deck is built here, in three.js:
-// 22 thin rounded-corner cards (0.09 x 0.15 m) with the painted back (tarot/back.jpg) on one side and the card
+// 22 thin rounded-corner cards (0.07 x 0.117 m) with the painted back (tarot/back.jpg) on one side and the card
 // (tarot/NN.jpg) on the other, stacked at ANCHOR_TAROT_SPREAD.
 //
 //   click the table / deck   glide to ANCHOR_TAROT_VIEW, the cards fan out face down on the free east part of the table
@@ -12,12 +12,14 @@
 import * as THREE from 'three';
 import { ease, damp } from './anim.js';
 
-const W = 0.09, H = 0.15, T = 0.0008, R = 0.009;
-const FAN_R = 0.25;              // radius of the card centres around the pivot (m)
-const FAN_PIVOT = 0.27;          // pivot distance toward the reader from ANCHOR_TAROT_SPREAD (m)
-const FAN_DEG = 52;              // half opening of the fan
+const W = 0.07, H = 0.117, T = 0.0008, R = 0.008;
+// The orange hand sculpture fills the table up to x 0.81 m: only a 16 cm strip of flat top is free at its east end,
+// so the fan opens across the table's depth (32 cm), its pivot tucked against the hand, the cards pointing east.
+const FAN_R = 0.115;             // radius of the card centres around the pivot (m)
+const FAN_PX = -0.13;            // pivot, spread-frame x (m): 0.80 in the world, at the hand's east edge
+const FAN_DEG = 48;              // half opening of the fan
 const LIFT = 0.022;              // hover lift (m)
-const REVEAL_SCALE = 1.6;
+const REVEAL_SCALE = 2.05;
 const GATHER_DIST = 2.2;         // walking farther than this from the spread gathers the cards
 const EDGE_COLOR = '#efe3c8';
 const UP = new THREE.Vector3(0, 1, 0);
@@ -178,8 +180,8 @@ export function installTarot(engine) {
       return toWorld(st, Math.sin(i * 4.1) * 0.0015, 0.0012 + i * (T + 0.00025), Math.cos(i * 3.3) * 0.0015, jitter, false);
     }
     const a = THREE.MathUtils.degToRad(-FAN_DEG + (2 * FAN_DEG * i) / Math.max(1, n - 1));
-    const x = Math.sin(a) * FAN_R, z = FAN_PIVOT - Math.cos(a) * FAN_R;
-    return toWorld(st, x, 0.001 + i * (T + 0.0002), z, -a, false);
+    const x = FAN_PX + Math.cos(a) * FAN_R, z = Math.sin(a) * FAN_R;
+    return toWorld(st, x, 0.001 + i * (T + 0.0002), z, -a - Math.PI / 2, false);
   }
 
   function slot(st, c, layout) {

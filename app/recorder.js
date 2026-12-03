@@ -52,6 +52,7 @@ export async function run(engine) {
     await log(`shot ${shot.id} from frame ${frame}`);
     if (!engine.worlds.current || engine.worlds.current.id !== shot.world) await engine.worlds.goto(shot.world, { veil: false });
     for (let i = 0; i < 8; i++) engine.step(dt);           // let textures upload
+    if (shot.figs && window.__pw.figures) await window.__pw.figures.ready();
     const n = Math.round(shot.seconds * FPS);
     if (shot.type === 'path') {
       const P = shot.keys.map((k) => toThree(k.p)), L = shot.keys.map((k) => toThree(k.l));
@@ -67,6 +68,9 @@ export async function run(engine) {
         cam.position.copy(p); cam.up.set(0, 1, 0); cam.lookAt(l);
         cam.fov = F[f0] + (F[f1] - F[f0]) * (fi - f0); cam.updateProjectionMatrix(); cam.updateMatrixWorld();
         if (shot.at && i === Math.round(shot.at.t * FPS)) engine.interact.act(shot.at.act);
+        for (const fg of shot.figs || []) {                       // a painted figure gets up for a stroll
+          if (i === Math.round(fg.t * FPS) && window.__pw.figures) window.__pw.figures.play(fg.name, fg.path !== undefined ? { path: fg.path } : {});
+        }
         engine.invalidate(2); engine.step(dt);
         await capture();
       }

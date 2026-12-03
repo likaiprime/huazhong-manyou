@@ -12,7 +12,7 @@
 import * as THREE from 'three';
 import { ease } from './anim.js';
 
-const NUMERALS = { p1: '一', p2: '二', p3: '三', p4: '四', p5: '五' };
+const NUMERALS = { p1: '一', p2: '二', p3: '三', p4: '四', p5: '五', p6: '六', p7: '七' };
 const FADE_IN = 0.7, FADE_OUT = 2.0;
 
 export function installEnter(engine) {

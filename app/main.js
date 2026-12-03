@@ -5,7 +5,10 @@ import { Hud } from './hud.js';
 import { Engine } from './engine.js';
 import { installInteractions } from './interactions.js';
 import { installLiving } from './living.js';
+import { installSpotlights } from './spotlights.js';
 import { installJoysticks } from './joystick.js';
+import { installInnerLiving } from './inner_living.js';
+import { installFigures } from './figures.js';
 
 const hud = new Hud({ shot: params.shot, reducedMotion });
 
@@ -106,7 +109,10 @@ async function bootInner() {
   window.__pw = engine.api;
   installInteractions(engine);
   installLiving(engine);
+  installSpotlights(engine);
   installJoysticks(engine);
+  installInnerLiving(engine);
+  installFigures(engine);
   if (new URLSearchParams(location.search).has('record')) import('./recorder.js').then((m) => m.run(engine));
   await engine.start();
   hud.loading.done();

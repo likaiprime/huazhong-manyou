@@ -11,7 +11,8 @@
         "assets/main_p5.glb",
         "assets/main_p4.glb",
         "assets/main_gallery.glb"
-      ]
+      ],
+      "figures": "assets/figures_main.glb"
     },
     "p1": {
       "title": "星尘",
@@ -24,12 +25,26 @@
       "title": "暮色工坊",
       "glbs": [
         "assets/p2.glb"
-      ]
+      ],
+      "figures": "assets/figures_p2.glb"
     },
     "p3": {
       "title": "蓝色房间",
       "glbs": [
         "assets/p3.glb"
+      ],
+      "figures": "assets/figures_p3.glb"
+    },
+    "p6": {
+      "title": "螺旋",
+      "glbs": [
+        "assets/p6.glb"
+      ]
+    },
+    "p7": {
+      "title": "网络",
+      "glbs": [
+        "assets/p7.glb"
       ]
     }
   },
@@ -63,6 +78,18 @@
       "image": "assets/paintings/p5.jpg",
       "aspect": 1.0,
       "world": "main"
+    },
+    "p6": {
+      "label": "画六 · 螺旋",
+      "image": "assets/paintings/p6.jpg",
+      "aspect": 0.6378,
+      "world": "p6"
+    },
+    "p7": {
+      "label": "画七 · 网络",
+      "image": "assets/paintings/p7.jpg",
+      "aspect": 1.0,
+      "world": "p7"
     }
   },
   "tarot": "assets/tarot/tarot.json"

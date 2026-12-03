@@ -24,12 +24,15 @@ vec3 toDisplay(vec3 c) {
 // ------------------------------------------------------------------------------------------------ G-buffer
 export const G_VERT = /* glsl */ `
 #include <common>
+#include <skinning_pars_vertex>
 varying float vZ;
 void main() {
+  #include <skinbase_vertex>
   #include <begin_vertex>
+  #include <skinning_vertex>
   #include <project_vertex>
   vZ = -mvPosition.z;
-}`;
+}`;                                     // skinning chunks: the walking figures (figures.js) are SkinnedMeshes
 
 export const G_FRAG = /* glsl */ `
 uniform vec2 uId;
