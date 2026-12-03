@@ -1,0 +1,69 @@
+{
+  "version": 1,
+  "start": {
+    "world": "main",
+    "spawn": "SPAWN_MAIN"
+  },
+  "worlds": {
+    "main": {
+      "title": "长厅",
+      "glbs": [
+        "assets/main_p5.glb",
+        "assets/main_p4.glb",
+        "assets/main_gallery.glb"
+      ]
+    },
+    "p1": {
+      "title": "星尘",
+      "glbs": [
+        "assets/p1.glb"
+      ],
+      "dots": "assets/p1_dots.bin"
+    },
+    "p2": {
+      "title": "暮色工坊",
+      "glbs": [
+        "assets/p2.glb"
+      ]
+    },
+    "p3": {
+      "title": "蓝色房间",
+      "glbs": [
+        "assets/p3.glb"
+      ]
+    }
+  },
+  "paintings": {
+    "p1": {
+      "label": "画一 · 星尘三联",
+      "image": "assets/paintings/p1.jpg",
+      "aspect": 1.9986,
+      "world": "p1"
+    },
+    "p2": {
+      "label": "画二 · 立者",
+      "image": "assets/paintings/p2.jpg",
+      "aspect": 0.8333,
+      "world": "p2"
+    },
+    "p3": {
+      "label": "画三 · 坐者",
+      "image": "assets/paintings/p3.jpg",
+      "aspect": 0.8333,
+      "world": "p3"
+    },
+    "p4": {
+      "label": "画四 · 沙发上的两人",
+      "image": "assets/paintings/p4.jpg",
+      "aspect": 1.0,
+      "world": "main"
+    },
+    "p5": {
+      "label": "画五 · 对坐",
+      "image": "assets/paintings/p5.jpg",
+      "aspect": 1.0,
+      "world": "main"
+    }
+  },
+  "tarot": "assets/tarot/tarot.json"
+}

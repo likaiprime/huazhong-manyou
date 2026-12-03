@@ -1,0 +1,181 @@
+{
+  "back": "back.jpg",
+  "cards": [
+    {
+      "id": 0,
+      "numeral": "0",
+      "name_zh": "愚者",
+      "name_en": "The Fool",
+      "image": "00.jpg",
+      "reading_zh": "云不问台阶通向哪里，它只管迈出长厅的边缘。"
+    },
+    {
+      "id": 1,
+      "numeral": "I",
+      "name_zh": "魔术师",
+      "name_en": "The Magician",
+      "image": "01.jpg",
+      "reading_zh": "杯、杆、轮与字都在桌上，抬手，暮色便听你调度。"
+    },
+    {
+      "id": 2,
+      "numeral": "II",
+      "name_zh": "女祭司",
+      "name_en": "The High Priestess",
+      "image": "02.jpg",
+      "reading_zh": "两根柱子之间垂着夜色，答案在帘后，像海一样安静。"
+    },
+    {
+      "id": 3,
+      "numeral": "III",
+      "name_zh": "女皇",
+      "name_en": "The Empress",
+      "image": "03.jpg",
+      "reading_zh": "暖橙的山丘卧在碎光里，凡你照料的，都悄悄饱满起来。"
+    },
+    {
+      "id": 4,
+      "numeral": "IV",
+      "name_zh": "皇帝",
+      "name_en": "The Emperor",
+      "image": "04.jpg",
+      "reading_zh": "褐色的方块端坐在格子上，秩序是他给长厅立的梁。"
+    },
+    {
+      "id": 5,
+      "numeral": "V",
+      "name_zh": "教皇",
+      "name_en": "The Hierophant",
+      "image": "05.jpg",
+      "reading_zh": "高窗把光分成许多格，两朵小云在窗下学着同一句话。"
+    },
+    {
+      "id": 6,
+      "numeral": "VI",
+      "name_zh": "恋人",
+      "name_en": "The Lovers",
+      "image": "06.jpg",
+      "reading_zh": "两朵云隔着一片暮色的海倾身，中间那点距离就是选择。"
+    },
+    {
+      "id": 7,
+      "numeral": "VII",
+      "name_zh": "战车",
+      "name_en": "The Chariot",
+      "image": "07.jpg",
+      "reading_zh": "握紧横杆，让轮子碾过整面蓝灰的地，别回头看笔触。"
+    },
+    {
+      "id": 8,
+      "numeral": "VIII",
+      "name_zh": "力量",
+      "name_en": "Strength",
+      "image": "08.jpg",
+      "reading_zh": "云做的手轻轻覆上带刺的草，温柔比拳头更有力气。"
+    },
+    {
+      "id": 9,
+      "numeral": "IX",
+      "name_zh": "隐者",
+      "name_en": "The Hermit",
+      "image": "09.jpg",
+      "reading_zh": "深蓝里只亮一盏圆灯，独处的人把它举给自己看路。"
+    },
+    {
+      "id": 10,
+      "numeral": "X",
+      "name_zh": "命运之轮",
+      "name_en": "Wheel of Fortune",
+      "image": "10.jpg",
+      "reading_zh": "绳子在地上盘成漩涡，云在高处，蛋在路上，都只坐一圈。"
+    },
+    {
+      "id": 11,
+      "numeral": "XI",
+      "name_zh": "正义",
+      "name_en": "Justice",
+      "image": "11.jpg",
+      "reading_zh": "一蓝一橙挂在横杆两端，称得出重量，也称得出真话。"
+    },
+    {
+      "id": 12,
+      "numeral": "XII",
+      "name_zh": "倒吊人",
+      "name_en": "The Hanged Man",
+      "image": "12.jpg",
+      "reading_zh": "倒挂的云看见地板成了天，松开手，世界自己翻过来。"
+    },
+    {
+      "id": 13,
+      "numeral": "XIII",
+      "name_zh": "死神",
+      "name_en": "Death",
+      "image": "13.jpg",
+      "reading_zh": "白布盖住黑沙发，一场谈话结束了，窗外的橙光正在换班。"
+    },
+    {
+      "id": 14,
+      "numeral": "XIV",
+      "name_zh": "节制",
+      "name_en": "Temperance",
+      "image": "14.jpg",
+      "reading_zh": "把蓝慢慢倒进橙里，不急，两只杯子之间自有一道暮色。"
+    },
+    {
+      "id": 15,
+      "numeral": "XV",
+      "name_zh": "恶魔",
+      "name_en": "The Devil",
+      "image": "15.jpg",
+      "reading_zh": "火焰的线把两颗蛋缠在炉边，其实那绳结一拉就松。"
+    },
+    {
+      "id": 16,
+      "numeral": "XVI",
+      "name_zh": "高塔",
+      "name_en": "The Tower",
+      "image": "16.jpg",
+      "reading_zh": "柱子在闪光里折断，碎点飞溅，旧屋顶下终于看见天。"
+    },
+    {
+      "id": 17,
+      "numeral": "XVII",
+      "name_zh": "星星",
+      "name_en": "The Star",
+      "image": "17.jpg",
+      "reading_zh": "黑底上溅满黄与白的点，那是有人替你留着的灯火。"
+    },
+    {
+      "id": 18,
+      "numeral": "XVIII",
+      "name_zh": "月亮",
+      "name_en": "The Moon",
+      "image": "18.jpg",
+      "reading_zh": "苍白的圆盘照着乱涌的地板，看不清的形状先别急着命名。"
+    },
+    {
+      "id": 19,
+      "numeral": "XIX",
+      "name_zh": "太阳",
+      "name_en": "The Sun",
+      "image": "19.jpg",
+      "reading_zh": "一颗巨大的橙蛋悬在头顶，今天连影子都是粉红的。"
+    },
+    {
+      "id": 20,
+      "numeral": "XX",
+      "name_zh": "审判",
+      "name_en": "Judgement",
+      "image": "20.jpg",
+      "reading_zh": "粉白的雾里人群起身，冰箱的灯亮了，有人在叫你的名字。"
+    },
+    {
+      "id": 21,
+      "numeral": "XXI",
+      "name_zh": "世界",
+      "name_en": "The World",
+      "image": "21.jpg",
+      "reading_zh": "斑点围成一个圆，云在中间起舞，你走过的长厅合拢成世界。"
+    }
+  ]
+}

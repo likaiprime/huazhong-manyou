@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>画中漫游</title>
+<style>
+  :root {
+    --pw-ground: #17120e;
+    --pw-ink: #f4ecdc;
+    --pw-ink-dim: rgba(244, 236, 220, 0.66);
+    --pw-ink-faint: rgba(244, 236, 220, 0.38);
+    --pw-sienna: #c86428;
+    --pw-glow: #ee8a4e;
+    --pw-shade: rgba(23, 18, 14, 0.46);
+    --pw-serif: "Songti SC", "STSong", "Noto Serif CJK SC", "Noto Serif SC", "Source Han Serif SC", "SimSun",
+      "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+    --pw-fade: 420ms;
+  }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: var(--pw-ground); }
+  #pw-app {
+    position: fixed; inset: 0; overflow: hidden; background: var(--pw-ground); color: var(--pw-ink);
+    font-family: var(--pw-serif); font-size: 15px; line-height: 1.5; letter-spacing: 0.06em;
+    -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent;
+  }
+  #pw-canvas {
+    position: absolute; inset: 0; width: 100%; height: 100%; display: block; outline: none;
+    touch-action: none; cursor: grab;
+  }
+  #pw-canvas.pw-dragging { cursor: grabbing; }
+  #pw-canvas.pw-hot { cursor: pointer; }
+
+  /* ---- HUD: quiet serif captions resting on the picture ---- */
+  #pw-hud { position: absolute; inset: 0; pointer-events: none; transition: opacity var(--pw-fade) ease; }
+  #pw-hud.pw-hidden { opacity: 0; }
+  #pw-hud > * { position: absolute; text-shadow: 0 1px 2px rgba(20, 12, 6, 0.75), 0 0 14px rgba(20, 12, 6, 0.45); }
+  #pw-title {
+    left: max(22px, env(safe-area-inset-left)); top: max(18px, env(safe-area-inset-top));
+    font-size: 19px; letter-spacing: 0.34em; font-weight: 500; opacity: 0; transform: translateY(-4px);
+    transition: opacity var(--pw-fade) ease, transform var(--pw-fade) ease;
+  }
+  #pw-title.pw-on { opacity: 0.94; transform: none; }
+  #pw-title small {
+    display: block; margin-top: 3px; font-size: 12px; letter-spacing: 0.2em; color: var(--pw-ink-dim); font-weight: 400;
+  }
+  #pw-title::after {
+    content: ""; display: block; width: 26px; height: 1px; margin-top: 9px; background: var(--pw-glow); opacity: 0.85;
+  }
+  #pw-button {
+    right: max(20px, env(safe-area-inset-right)); top: max(16px, env(safe-area-inset-top)); pointer-events: auto;
+    font: inherit; font-size: 14px; letter-spacing: 0.24em; color: var(--pw-ink); background: var(--pw-shade);
+    border: 1px solid rgba(244, 236, 220, 0.42); border-radius: 2px; padding: 8px 14px 8px 18px; cursor: pointer;
+    -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+    transition: background 160ms ease, border-color 160ms ease, opacity var(--pw-fade) ease;
+  }
+  #pw-button:hover { background: rgba(200, 100, 40, 0.5); border-color: rgba(244, 236, 220, 0.8); }
+  #pw-button:focus-visible { outline: 2px solid var(--pw-glow); outline-offset: 3px; }
+  #pw-button[hidden] { display: none; }
+  #pw-prompt {
+    left: 50%; bottom: calc(max(22px, env(safe-area-inset-bottom)) + 44px); transform: translate(-50%, 6px);
+    font-size: 17px; letter-spacing: 0.3em; padding: 7px 18px 7px 22px; white-space: nowrap; opacity: 0;
+    background: linear-gradient(90deg, transparent, var(--pw-shade) 18%, var(--pw-shade) 82%, transparent);
+    border-top: 1px solid rgba(238, 138, 78, 0.55); border-bottom: 1px solid rgba(238, 138, 78, 0.55);
+    transition: opacity 180ms ease, transform 180ms ease;
+  }
+  #pw-prompt.pw-on { opacity: 1; transform: translate(-50%, 0); }
+  #pw-hint {
+    left: 50%; bottom: max(18px, env(safe-area-inset-bottom)); transform: translateX(-50%); width: max-content;
+    max-width: calc(100% - 32px); text-align: center; font-size: 13px; letter-spacing: 0.2em;
+    color: var(--pw-ink-dim); opacity: 0; transition: opacity 900ms ease;
+  }
+  #pw-hint.pw-on { opacity: 1; }
+  #pw-toast {
+    left: 50%; top: 22%; transform: translateX(-50%); font-size: 14px; letter-spacing: 0.18em; padding: 8px 18px;
+    background: var(--pw-shade); border-left: 2px solid var(--pw-sienna); opacity: 0; transition: opacity 240ms ease;
+    max-width: calc(100% - 40px);
+  }
+  #pw-toast.pw-on { opacity: 1; }
+  #pw-stats {
+    left: 12px; bottom: 10px; font: 11px/1.4 ui-monospace, Menlo, monospace; letter-spacing: 0; color: #cfe6c0;
+    white-space: pre; text-shadow: 0 1px 2px #000;
+  }
+
+  /* ---- the drawn tarot card's caption (outside the HUD: it stays in ?shot=1 screenshots) ---- */
+  #pw-card {
+    position: absolute; left: 50%; bottom: max(26px, env(safe-area-inset-bottom)); transform: translate(-50%, 8px);
+    width: min(520px, calc(100% - 32px)); box-sizing: border-box; padding: 16px 22px 16px; text-align: center;
+    background: linear-gradient(180deg, rgba(23, 18, 14, 0.58), rgba(23, 18, 14, 0.74));
+    border-top: 1px solid rgba(238, 138, 78, 0.6); border-bottom: 1px solid rgba(238, 138, 78, 0.6);
+    -webkit-backdrop-filter: blur(5px); backdrop-filter: blur(5px);
+    text-shadow: 0 1px 2px rgba(20, 12, 6, 0.7); opacity: 0; transition: opacity 420ms ease, transform 420ms ease;
+  }
+  #pw-card[hidden] { display: none; }
+  #pw-card.pw-on { opacity: 1; transform: translate(-50%, 0); }
+  #pw-card .pw-card-num { font-size: 13px; letter-spacing: 0.4em; padding-left: 0.4em; color: var(--pw-glow); }
+  #pw-card .pw-card-zh { margin-top: 2px; font-size: 26px; letter-spacing: 0.42em; padding-left: 0.42em; font-weight: 500; }
+  #pw-card .pw-card-en { font-size: 13px; letter-spacing: 0.16em; color: var(--pw-ink-dim); font-style: italic; }
+  #pw-card .pw-card-reading { margin: 10px auto 12px; max-width: 30em; font-size: 15px; line-height: 1.75; letter-spacing: 0.1em; }
+  #pw-card button {
+    font: inherit; font-size: 14px; letter-spacing: 0.3em; padding: 6px 14px 6px 18px; color: var(--pw-ink); cursor: pointer;
+    background: transparent; border: 1px solid rgba(244, 236, 220, 0.45); border-radius: 2px; transition: background 160ms ease;
+  }
+  #pw-card button:hover { background: rgba(200, 100, 40, 0.5); }
+  #pw-card button:focus-visible { outline: 2px solid var(--pw-glow); outline-offset: 3px; }
+  #pw-card .pw-card-esc { margin-left: 12px; font-size: 12px; letter-spacing: 0.12em; color: var(--pw-ink-faint); }
+
+  /* ---- veil used when changing worlds ---- */
+  #pw-veil {
+    position: absolute; inset: 0; background: var(--pw-ground); opacity: 0; pointer-events: none;
+    display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 14px;
+    transition: opacity var(--pw-fade) ease;
+  }
+  #pw-veil.pw-on { opacity: 1; pointer-events: auto; }
+  #pw-veil .pw-veil-label { font-size: 22px; letter-spacing: 0.5em; padding-left: 0.5em; color: var(--pw-ink); }
+  #pw-veil .pw-bar { width: 120px; }
+
+  /* ---- loading screen ---- */
+  #pw-loading {
+    position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+    background:
+      radial-gradient(120% 90% at 50% 38%, rgba(94, 127, 166, 0.16), transparent 62%),
+      radial-gradient(80% 60% at 50% 100%, rgba(238, 138, 78, 0.14), transparent 70%), var(--pw-ground);
+    transition: opacity 700ms ease; z-index: 5;
+  }
+  #pw-loading.pw-off { opacity: 0; pointer-events: none; }
+  .pw-loading-inner { width: min(440px, calc(100% - 56px)); text-align: center; }
+  .pw-brand { font-size: 34px; letter-spacing: 0.5em; padding-left: 0.5em; font-weight: 500; }
+  .pw-sub { margin-top: 10px; font-size: 13px; letter-spacing: 0.26em; color: var(--pw-ink-dim); }
+  .pw-bar { margin: 30px auto 0; width: 220px; max-width: 100%; height: 1px; background: rgba(244, 236, 220, 0.2); position: relative; }
+  .pw-bar i {
+    position: absolute; left: 0; top: -1px; height: 3px; width: 100%; transform-origin: left center; transform: scaleX(0);
+    background: linear-gradient(90deg, var(--pw-sienna), var(--pw-glow)); transition: transform 240ms ease-out;
+  }
+  .pw-status { margin-top: 14px; font-size: 12px; letter-spacing: 0.2em; color: var(--pw-ink-faint); min-height: 1.5em; }
+  .pw-error {
+    margin-top: 26px; padding: 16px 18px; text-align: left; font-size: 13px; letter-spacing: 0.04em; line-height: 1.75;
+    color: var(--pw-ink); background: rgba(200, 100, 40, 0.1); border-left: 2px solid var(--pw-sienna);
+    -webkit-user-select: text; user-select: text;
+  }
+  .pw-error[hidden] { display: none; }
+  .pw-error b { display: block; font-size: 15px; letter-spacing: 0.16em; margin-bottom: 6px; font-weight: 500; }
+  .pw-error code { font: 12px/1.6 ui-monospace, Menlo, Consolas, monospace; letter-spacing: 0; color: #f6c9a0; word-break: break-all; }
+  .pw-error ul { margin: 6px 0 8px; padding-left: 18px; }
+  .pw-error a { color: var(--pw-glow); }
+  .pw-error a:focus-visible { outline: 2px solid var(--pw-glow); outline-offset: 2px; }
+
+  @media (max-width: 560px) {
+    #pw-title { font-size: 16px; letter-spacing: 0.26em; }
+    #pw-hint { font-size: 11.5px; letter-spacing: 0.12em; }
+    #pw-prompt { font-size: 15px; letter-spacing: 0.22em; }
+    #pw-card { padding: 12px 14px; }
+    #pw-card .pw-card-zh { font-size: 22px; }
+    #pw-card .pw-card-reading { font-size: 14px; }
+    .pw-brand { font-size: 27px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    :root { --pw-fade: 1ms; }
+    #pw-hint, #pw-prompt, #pw-toast, #pw-loading, .pw-bar i, #pw-title { transition-duration: 1ms; }
+    #pw-title, #pw-prompt { transform: none; }
+    #pw-prompt, #pw-prompt.pw-on { transform: translate(-50%, 0); }
+  }
+</style>
+
+<div id="pw-app">
+  <canvas id="pw-canvas" tabindex="0" aria-label="画中漫游：可以走进去的油画长厅。拖动环顾，WASD 或方向键行走。"></canvas>
+  <div id="pw-hud">
+    <div id="pw-title" role="status"></div>
+    <button id="pw-button" type="button" hidden></button>
+    <div id="pw-toast" role="status"></div>
+    <div id="pw-prompt" aria-live="polite"></div>
+    <div id="pw-hint"></div>
+    <div id="pw-stats" hidden></div>
+  </div>
+  <div id="pw-card" role="dialog" aria-label="抽到的牌" hidden>
+    <div class="pw-card-num"></div>
+    <div class="pw-card-zh"></div>
+    <div class="pw-card-en"></div>
+    <p class="pw-card-reading"></p>
+    <button id="pw-card-again" type="button">再抽一张</button><span class="pw-card-esc">Esc 收牌</span>
+  </div>
+  <div id="pw-veil" aria-hidden="true"><div class="pw-veil-label"></div><div class="pw-bar"><i></i></div></div>
+  <div id="pw-loading">
+    <div class="pw-loading-inner">
+      <div class="pw-brand">画中漫游</div>
+      <div class="pw-sub">五幅油画 · 一座可以走进去的长厅</div>
+      <div class="pw-bar" role="progressbar" aria-label="加载进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div>
+      <div class="pw-status">正在准备画布…</div>
+      <div class="pw-error" role="alert" hidden></div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Fallback for failures that happen before (or outside) the module graph: a script that cannot be fetched
+  // (for example three.js when the CDN is unreachable) must still end in a readable message, not a blank page.
+  (function () {
+    function show(title, detail) {
+      var box = document.querySelector('#pw-loading .pw-error');
+      if (!box || !box.hidden) return;
+      var b = document.createElement('b'); b.textContent = title;
+      var p = document.createElement('div'); p.textContent = detail;
+      box.appendChild(b); box.appendChild(p); box.hidden = false;
+      var st = document.querySelector('#pw-loading .pw-status'); if (st) st.textContent = '';
+      var ld = document.getElementById('pw-loading'); if (ld) ld.classList.remove('pw-off');
+    }
+    window.__pwBootFail = show;
+    window.addEventListener('error', function (e) {
+      var t = e && e.target;
+      if (t && t.tagName === 'SCRIPT') {
+        show('页面脚本没有加载成功', '需要联网从 cdn.jsdelivr.net 读取 three.js（r170），并确认 app/ 目录完整。来源：' + (t.src || '内联模块'));
+      } else if (e && e.message && !window.__pw) {
+        show('启动时出错', e.message);
+      }
+    }, true);
+    window.addEventListener('unhandledrejection', function (e) {
+      if (!window.__pw) show('启动时出错', String((e && e.reason && (e.reason.message || e.reason)) || '未知错误'));
+    });
+  })();
+</script>
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+  }
+}
+</script>
+<script type="module" src="app/main.js"></script>
